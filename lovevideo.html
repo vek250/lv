@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LoveVideo</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0f0f0f;--bg2:#181818;--bg3:#272727;--tx:#f1f1f1;--tx2:#aaa;--ac:#ff2d55;--ac2:#ff5c7a;--bd:#333}
+body.light{--bg:#f9f9f9;--bg2:#fff;--bg3:#eee;--tx:#111;--tx2:#555;--bd:#ddd}
+body{background:var(--bg);color:var(--tx);font-family:'Segoe UI',Roboto,Arial,sans-serif;transition:background .2s,color .2s}
+header{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--bg);border-bottom:1px solid var(--bd)}
+.logo{font-size:20px;font-weight:800;color:var(--ac);cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px}
+#sform{flex:1;display:flex;max-width:560px;margin:0 auto}
+#q{flex:1;padding:8px 14px;border:1px solid var(--bd);border-radius:20px 0 0 20px;background:var(--bg2);color:var(--tx);outline:none;font-size:14px}
+#sform button{padding:8px 16px;border:1px solid var(--bd);border-left:0;border-radius:0 20px 20px 0;background:var(--bg3);color:var(--tx);cursor:pointer}
+.icobtn{background:none;border:none;color:var(--tx);font-size:20px;cursor:pointer;padding:6px}
+#navwrap{position:fixed;top:56px;left:0;bottom:0;width:220px;background:var(--bg2);overflow-y:auto;padding:10px 6px;z-index:40;transition:transform .2s}
+body.collapsed #navwrap{transform:translateX(-230px)}
+.nlink{display:flex;align-items:center;gap:12px;padding:9px 14px;border-radius:10px;cursor:pointer;font-size:14px;color:var(--tx);text-decoration:none;white-space:nowrap}
+.nlink:hover,.nlink.act{background:var(--bg3)}
+.nsep{border-top:1px solid var(--bd);margin:8px 10px}
+main{margin-left:220px;padding:20px 24px;max-width:1500px}
+body.collapsed main{margin-left:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.card{cursor:pointer}
+.thumb{width:100%;aspect-ratio:16/9;background:var(--bg3);border-radius:12px;object-fit:cover;display:block}
+.card.s .thumb{aspect-ratio:9/16}
+.ctitle{font-size:14px;font-weight:600;margin:8px 0 2px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cmeta{font-size:12.5px;color:var(--tx2)}
+.row{display:flex;gap:10px;align-items:center}
+h2{margin:0 0 14px;font-size:20px}
+button.btn{padding:8px 16px;border-radius:20px;border:1px solid var(--bd);background:var(--bg3);color:var(--tx);cursor:pointer;font-size:14px}
+button.btn.prim{background:var(--ac);border-color:var(--ac);color:#fff}
+button.btn:hover{filter:brightness(1.15)}
+input,textarea,select{width:100%;padding:9px 12px;margin:4px 0 12px;border:1px solid var(--bd);border-radius:8px;background:var(--bg2);color:var(--tx);font-size:14px;font-family:inherit}
+label{font-size:13px;color:var(--tx2)}
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+#overlay.on{display:flex}
+#mbox{background:var(--bg2);border-radius:14px;padding:22px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto}
+#mbox h3{margin-bottom:12px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ac);color:#fff;padding:10px 20px;border-radius:24px;font-size:14px;z-index:200;transition:transform .3s;pointer-events:none}
+#toast.on{transform:translateX(-50%) translateY(0)}
+#watch{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px}
+@media(max-width:1000px){#watch{grid-template-columns:1fr}#navwrap{width:230px;transform:translateX(-240px);box-shadow:4px 0 20px rgba(0,0,0,.4)}body.collapsed #navwrap{transform:translateX(0)}main{margin-left:0!important}}
+.wtitle{font-size:19px;font-weight:700;margin:10px 0 6px}
+.wmeta{color:var(--tx2);font-size:13.5px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}
+.acts .btn{padding:7px 14px;border-radius:20px}
+.chrow{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd)}
+.chav{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--bg3)}
+.desc{white-space:pre-wrap;font-size:14px;background:var(--bg3);border-radius:10px;padding:10px;margin:12px 0}
+.cbox{margin-top:6px}
+.cmt{padding:10px 0;border-bottom:1px solid var(--bd);font-size:14px}
+.cmt .reply{margin-left:40px}
+.cav{width:32px;height:32px;border-radius:50%;object-fit:cover;flex:none}
+.cname{font-weight:600;font-size:13px}
+.ctime{color:var(--tx2);font-size:12px;margin-left:6px}
+.small{font-size:12.5px;color:var(--tx2)}
+.banner{width:100%;height:150px;object-fit:cover;border-radius:12px;background:var(--bg3);display:block}
+.notif{padding:10px;border-bottom:1px solid var(--bd);font-size:13.5px}
+.notif.unread{background:var(--bg3);border-radius:8px}
+.prog{height:6px;background:var(--bg3);border-radius:3px;margin:8px 0;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ac);width:0;transition:width .2s}
+.pill{font-size:11px;background:var(--bg3);border-radius:8px;padding:2px 7px;color:var(--tx2)}
+.upl{border:2px dashed var(--bd);border-radius:12px;padding:24px;text-align:center;color:var(--tx2);cursor:pointer}
+</style></head><body>
+<header>
+<button class="icobtn" id="burger">&#9776;</button>
+<div class="logo" onclick="nav('home')">&#9654; LoveVideo</div>
+<form id="sform" onsubmit="return doSearch(event)"><input id="q" placeholder="Поиск" autocomplete="off"><button type="submit">&#128269;</button></form>
+<button class="icobtn" id="bellbtn" onclick="nav('notify')" style="display:none">&#128276;<span id="belln" style="font-size:10px;color:var(--ac);font-weight:700"></span></button>
+<button class="icobtn" onclick="toggleTheme()" id="themebtn">&#127769;</button>
+<div id="userbox"></div>
+</header>
+<div id="navwrap">
+<div class="nlink" data-v="home" onclick="nav('home')">&#127968; Главная</div>
+<div class="nlink" data-v="trending" onclick="nav('trending')">&#128293; В тренде</div>
+<div class="nlink" data-v="subs" onclick="nav('subs')">&#128250; Подписки</div>
+<div class="nlink" data-v="shorts" onclick="nav('shorts')">&#9889; Shorts</div>
+<div class="nsep"></div>
+<div class="nlink" data-v="history" onclick="nav('history')">&#128337; История</div>
+<div class="nlink" data-v="liked" onclick="nav('liked')">&#128077; Понравившиеся</div>
+<div class="nlink" data-v="later" onclick="nav('later')">&#9203; Смотреть позже</div>
+<div class="nlink" data-v="playlists" onclick="nav('playlists')">&#128193; Плейлисты</div>
+<div class="nsep"></div>
+<div class="nlink" onclick="window.open('lovevideo_studio.html')">&#128202; Творческая студия</div>
+<div class="nlink" data-v="settings" onclick="nav('settings')">&#9881;&#65039; Настройки</div>
+<div class="nlink" data-v="about" onclick="nav('about')">&#8505;&#65039; О платформе</div>
+</div>
+<main id="view"></main>
+<div id="overlay"><div id="mbox"></div></div>
+<div id="toast"></div>
+<script>
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var esc=function(s){return (s==null?'':String(s)).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
+var now=function(){return Date.now()};
+function fmtN(n){n=n||0;if(n>=1e6)return (n/1e6).toFixed(1)+' млн';if(n>=1e3)return (n/1e3).toFixed(1)+' тыс.';return ''+n}
+function fmtDur(s){s=Math.round(s||0);var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+('0'+m).slice(-2):m)+':'+('0'+x).slice(-2)}
+function fmtAgo(t){var d=(now()-(t||0))/1e3;if(d<60)return 'только что';if(d<3600)return Math.floor(d/60)+' мин назад';if(d<86400)return Math.floor(d/3600)+' ч назад';if(d<2592e3)return Math.floor(d/86400)+' дн назад';return new Date(t).toLocaleDateString('ru-RU')}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('on')},2600)}
+function defAva(){return 'data:image/svg+xml;base64,'+btoa('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#ff2d55"/><text x="40" y="52" font-size="36" fill="#fff" text-anchor="middle" font-family="Arial">&#9829;</text></svg>')}
+function blobToB64(b){return new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(fr.result.split(',')[1])};fr.onerror=rej;fr.readAsDataURL(b)})}
+function b64ToUint(b64){var bin=atob(b64),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
+var SERVER_URL='https://script.google.com/macros/s/AKfycbxA8ojXXSp8XbRHZl4cjYJQNlRu784TCeWF17jmgfV-O8cUW5XhAKpuuwWhxuqY8-yd1w/exec';
+function getSet(){var o={};try{o=JSON.parse(localStorage.getItem('lv_settings')||'{}')}catch(e){}o.server=SERVER_URL;return o}
+function saveSet(o){var c=Object.assign({},getSet(),o);delete c.server;localStorage.setItem('lv_settings',JSON.stringify(c));toast('Сохранено')}
+var S={user:null,token:null,view:'home',feed:[],cur:null,_reply:null};
+function isSrv(){return !!getSet().server}
+function isAuth(){return !!S.user}
+function needAuth(){if(!isAuth()){openAuth();throw new Error('Нужно войти')}}
+
+/* ---------- IndexedDB (файлы видео в локальном режиме) ---------- */
+var _idb=null;
+function idb(){return _idb?Promise.resolve(_idb):new Promise(function(res,rej){var r=indexedDB.open('LoveVideo',1);r.onupgradeneeded=function(e){e.target.result.createObjectStore('files')};r.onsuccess=function(e){_idb=e.target.result;res(_idb)};r.onerror=function(){rej(r.error)}})}
+function idbPut(k,v){return idb().then(function(db){return new Promise(function(res,rej){var t=db.transaction('files','readwrite');t.objectStore('files').put(v,k);t.oncomplete=function(){res()};t.onerror=function(){rej(t.error)}})})}
+function idbGet(k){return idb().then(function(db){return new Promise(function(res,rej){var rq=db.transaction('files','readonly').objectStore('files').get(k);rq.onsuccess=function(){res(rq.result)};rq.onerror=function(){rej(rq.error)}})})}
+function idbDel(k){return idb().then(function(db){return new Promise(function(res,rej){var t=db.transaction('files','readwrite');t.objectStore('files').delete(k);t.oncomplete=function(){res()};t.onerror=function(){rej(t.error)}})})}
+
+/* ---------- API: сервер или локально ---------- */
+function api(a,p){p=p||{};var st=getSet();
+ if(st.server){p.op=a;return fetch(st.server,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)}).then(function(r){return r.json()}).then(function(j){if(j.err||j.error)throw new Error(j.err||j.error);return j})}
+ return localApi(a,p)}
+function ldb(){try{var d=JSON.parse(localStorage.getItem('lv_db')||'null');if(d&&d.users)return d}catch(e){}return {users:[],videos:[],sessions:{}}}
+function lsave(d){localStorage.setItem('lv_db',JSON.stringify(d))}
+function localApi(a,p){return new Promise(function(res,rej){try{
+ var d=ldb();var sid=p.token?d.sessions[p.token]:null;var me=sid?d.users.find(function(u){return u.id===sid}):null;
+ var need=function(){if(!me)throw new Error('Нужно войти')};
+ function pub(u){return {id:u.id,name:u.name,handle:u.handle,avatar:u.avatar,bio:u.bio||'',banner:u.banner||'',subs:(u.subs||[]).length,created:u.created}}
+ function full(u){var o=pub(u);o.email=u.email;o.notifs=u.notifs||[];o.playlists=u.playlists||[];o.history=u.history||[];o.later=u.later||[];return o}
+ function pubv(v){return {id:v.id,uid:v.uid,handle:v.handle,title:v.title,desc:v.desc||'',cat:v.cat,short:!!v.short,mime:v.mime,size:v.size||0,dur:v.dur||0,thumb:v.thumb||'',views:v.views||0,likes:(v.likes||[]).length,dislikes:(v.dislikes||[]).length,time:v.time,ncom:(v.comments||[]).length,mine:!!(me&&me.id===v.uid),liked:!!(me&&(v.likes||[]).indexOf(me.id)>=0)}}
+ function getv(id){return d.videos.find(function(v){return v.id===id})}
+ function findU(h){return d.users.find(function(u){return u.handle===h})}
+ function notify(uid2,type,msg){var t=d.users.find(function(x){return x.id===uid2});if(t){t.notifs=t.notifs||[];t.notifs.unshift({type:type,msg:msg,time:now(),read:false});if(t.notifs.length>80)t.notifs.length=80}}
+ switch(a){
+ case 'ping':res({ok:1,mode:'local'});break;
+ case 'register':{var em=(p.email||'').trim().toLowerCase();if(!em||!p.pass)throw new Error('Заполните email и пароль');if(d.users.some(function(u){return u.email===em}))throw new Error('Такой email уже зарегистрирован');var nu={id:uid(),email:em,pass:btoa(unescape(encodeURIComponent(p.pass))),name:(p.name||em.split('@')[0]).trim(),handle:'@'+uid().slice(-8),avatar:defAva(),banner:'',bio:'',subs:[],notifs:[],playlists:[],history:[],later:[],created:now()};d.users.push(nu);var tk=uid();d.sessions[tk]=nu.id;lsave(d);res({token:tk,user:full(nu)});break}
+ case 'login':{var em2=(p.email||'').trim().toLowerCase();var lu=d.users.find(function(u){return u.email===em2});if(!lu||lu.pass!==btoa(unescape(encodeURIComponent(p.pass))))throw new Error('Неверный email или пароль');var tk2=uid();d.sessions[tk2]=lu.id;lsave(d);res({token:tk2,user:full(lu)});break}
+ case 'logout':delete d.sessions[p.token];lsave(d);res({ok:1});break;
+ case 'google.auth':throw new Error('Для входа через Google подключите сервер в Настройках');
+ case 'me':{if(!me)throw new Error('Нет сессии');res({user:full(me)});break}
+ case 'user.update':{need();if(p.pass)me.pass=btoa(unescape(encodeURIComponent(p.pass)));if(p.name)me.name=p.name;if(p.bio!=null)me.bio=p.bio;if(p.handle&&p.handle!==me.handle){var nh=p.handle;if(nh[0]!=='@')nh='@'+nh;if(!d.users.some(function(u){return u.handle===nh&&u.id!==me.id}))me.handle=nh}if(p.avatar)me.avatar=p.avatar;if(p.banner!=null)me.banner=p.banner;lsave(d);res({user:full(me)});break}
+ case 'user.delete':{need();var delv=d.videos.filter(function(v){return v.uid===me.id});d.videos=d.videos.filter(function(v){return v.uid!==me.id});d.users=d.users.filter(function(u){return u.id!==me.id});Object.keys(d.sessions).forEach(function(k){if(d.sessions[k]===me.id)delete d.sessions[k]});d.users.forEach(function(u){u.subs=(u.subs||[]).filter(function(h){return h!==me.handle})});lsave(d);delv.forEach(function(v){idbDel('f_'+v.id)});res({ok:1});break}
+ case 'video.create':{need();var vid=uid();d.videos.push({id:vid,uid:me.id,handle:me.handle,title:(p.title||'Без названия').trim(),desc:p.desc||'',cat:p.cat||'Другое',short:!!p.short,mime:p.mime||'video/mp4',size:p.size||0,dur:0,thumb:'',views:0,likes:[],dislikes:[],comments:[],time:now(),pending:true});lsave(d);res({id:vid});break}
+ case 'video.chunk':{need();idbPut('c_'+p.id+'_'+p.seq,p.data).then(function(){res({ok:1})},rej);break}
+ case 'video.finish':{need();var parts=[],i=0;function nxt(){if(i>=p.n)return Promise.resolve();return idbGet('c_'+p.id+'_'+i).then(function(x){parts.push(x);i++;return nxt()})}nxt().then(function(){return idbPut('f_'+p.id,parts.join(''))}).then(function(){var v=getv(p.id);if(v){v.pending=false;v.dur=p.dur||0;v.thumb=p.thumb||''}lsave(d);res({ok:1})}).catch(rej);break}
+ case 'video.update':{need();var vu=getv(p.id);if(!vu||vu.uid!==me.id)throw new Error('Нет доступа');if(p.title!=null)vu.title=p.title;if(p.desc!=null)vu.desc=p.desc;if(p.cat)vu.cat=p.cat;vu.short=!!p.short;lsave(d);res({ok:1});break}
+ case 'video.delete':{need();var vd=getv(p.id);if(!vd||vd.uid!==me.id)throw new Error('Нет доступа');d.videos=d.videos.filter(function(v){return v.id!==p.id});lsave(d);idbDel('f_'+p.id);res({ok:1});break}
+ case 'feed':{var list=d.videos.filter(function(v){return !v.pending});if(p.cat)list=list.filter(function(v){return v.cat===p.cat});if(p.q){var q=p.q.toLowerCase();list=list.filter(function(v){return (v.title+' '+v.desc+' '+v.handle).toLowerCase().indexOf(q)>=0})}if(p.tab==='trending')list=list.slice().sort(function(x,y){return y.views-x.views});else list=list.slice().sort(function(x,y){return y.time-x.time});res({videos:list.map(pubv)});break}
+ case 'feed.subs':{need();var hs=me.subs||[];var l2=d.videos.filter(function(v){return hs.indexOf(v.handle)>=0&&!v.pending}).sort(function(x,y){return y.time-x.time});res({videos:l2.map(pubv)});break}
+ case 'channel':{var cu=findU(p.handle);if(!cu)throw new Error('Канал не найден');var cv=d.videos.filter(function(v){return v.handle===p.handle&&!v.pending}).sort(function(x,y){return y.time-x.time});res({channel:pub(cu),videos:cv.map(pubv),subbed:me?(me.subs||[]).indexOf(p.handle)>=0:false});break}
+ case 'video.meta':{var vm=getv(p.id);if(!vm)throw new Error('Видео не найдено');var au=findU(vm.handle)||{};res({video:pubv(vm),liked:me?(vm.likes||[]).indexOf(me.id)>=0:false,disliked:me?(vm.dislikes||[]).indexOf(me.id)>=0:false,subbed:me?(me.subs||[]).indexOf(vm.handle)>=0:false,later:me?(me.later||[]).indexOf(p.id)>=0:false,author:pub(au),comments:(vm.comments||[]).slice().reverse()});break}
+ case 'video.file':{idbGet('f_'+p.id).then(function(b){if(!b){rej(new Error('Файл не найден'));return}if(typeof b==='string'){res({data:b})}else{res({url:URL.createObjectURL(b)})}},rej);break}
+ case 'like':{need();var vl=getv(p.id);if(!vl)throw new Error('Видео не найдено');vl.likes=vl.likes||[];vl.dislikes=vl.dislikes||[];var i1=vl.likes.indexOf(me.id),i2=vl.dislikes.indexOf(me.id);if(p.v===1){if(i1>=0)vl.likes.splice(i1,1);else{vl.likes.push(me.id);if(i2>=0)vl.dislikes.splice(i2,1)}}else if(p.v===0){if(i2>=0)vl.dislikes.splice(i2,1);else{vl.dislikes.push(me.id);if(i1>=0)vl.likes.splice(i1,1)}}lsave(d);res({likes:vl.likes.length,dislikes:vl.dislikes.length});break}
+ case 'comment.add':{need();var vc=getv(p.id);if(!vc)throw new Error('Видео не найдено');var c={id:uid(),uid:me.id,handle:me.handle,name:me.name,avatar:me.avatar,text:(p.text||'').trim(),parent:p.parent||null,likes:[],time:now()};vc.comments=vc.comments||[];vc.comments.push(c);if(vc.uid!==me.id)notify(vc.uid,'comment',me.name+' оставил комментарий к вашему видео');lsave(d);res({comment:c});break}
+ case 'comment.del':{need();var found=false;d.videos.forEach(function(v){v.comments=(v.comments||[]).filter(function(c){var ok=c.id===p.cid&&(c.uid===me.id||v.uid===me.id);if(ok)found=true;return !ok})});if(!found)throw new Error('Комментарий не найден или нет прав');lsave(d);res({ok:1});break}
+ case 'comment.like':{need();var done=false;d.videos.forEach(function(v){(v.comments||[]).forEach(function(c){if(c.id===p.cid){c.likes=c.likes||[];var i3=c.likes.indexOf(me.id);if(i3>=0)c.likes.splice(i3,1);else c.likes.push(me.id);done=true}})});if(!done)throw new Error('Комментарий не найден');lsave(d);res({ok:1});break}
+ case 'sub.toggle':{need();var tg=findU(p.handle);if(!tg)throw new Error('Канал не найден');me.subs=me.subs||[];var ix=me.subs.indexOf(p.handle);if(ix>=0)me.subs.splice(ix,1);else{me.subs.push(p.handle);if(tg.id!==me.id)notify(tg.id,'sub',me.name+' подписался на ваш канал')}lsave(d);res({subbed:ix<0});break}
+ case 'notify.list':{need();res({notifs:me.notifs||[]});break}
+ case 'notify.read':{need();(me.notifs||[]).forEach(function(n){n.read=true});lsave(d);res({ok:1});break}
+ case 'playlist.create':{need();me.playlists=me.playlists||[];var pl={id:uid(),name:(p.name||'Плейлист').trim(),vids:[]};me.playlists.push(pl);lsave(d);res({playlist:pl});break}
+ case 'playlist.del':{need();me.playlists=(me.playlists||[]).filter(function(x){return x.id!==p.id});lsave(d);res({ok:1});break}
+ case 'playlist.add':{need();var pl2=(me.playlists||[]).find(function(x){return x.id===p.id});if(!pl2)throw new Error('Плейлист не найден');if(pl2.vids.indexOf(p.vid)<0)pl2.vids.push(p.vid);lsave(d);res({ok:1});break}
+ case 'playlist.rm':{need();var pl3=(me.playlists||[]).find(function(x){return x.id===p.id});if(pl3)pl3.vids=pl3.vids.filter(function(x){return x!==p.vid});lsave(d);res({ok:1});break}
+ case 'later.toggle':{need();me.later=me.later||[];var i4=me.later.indexOf(p.id);if(i4>=0)me.later.splice(i4,1);else me.later.push(p.id);lsave(d);res({on:i4<0});break}
+ case 'history.add':{need();me.history=me.history||[];me.history=me.history.filter(function(h){return h.id!==p.id});me.history.unshift({id:p.id,t:now()});if(me.history.length>100)me.history.length=100;var vh=getv(p.id);if(vh)vh.views=(vh.views||0)+1;lsave(d);res({ok:1});break}
+ case 'history.clear':{need();me.history=[];lsave(d);res({ok:1});break}
+ default:throw new Error('Неизвестное действие: '+a);
+ }
+}catch(e){rej(e)}})}
+
+/* ---------- Авторизация ---------- */
+function openAuth(){var m=$('mbox');m.innerHTML='<h3>&#128100; Вход в LoveVideo</h3><div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn prim" style="flex:1" id="tabin" onclick="authTab(\'in\')">Вход</button><button class="btn" style="flex:1" id="tabup" onclick="authTab(\'up\')">Регистрация</button></div><div id="authform"></div><div style="text-align:center;margin:14px 0 4px;color:var(--tx2);font-size:12px">или</div><button class="btn" style="width:100%" onclick="doGoogle()">&#127760; Войти через Google</button><div class="small" style="margin-top:10px" id="autherr"></div>';$('overlay').classList.add('on');authTab('in')}
+function authTab(t){var f=$('authform');$('tabin').className='btn'+(t==='in'?' prim':'');$('tabup').className='btn'+(t==='up'?' prim':'');
+ if(t==='in')f.innerHTML='<label>Email</label><input id="ai_em" type="email"><label>Пароль</label><input id="ai_pw" type="password"><button class="btn prim" style="width:100%" onclick="doLogin()">Войти</button>';
+ else f.innerHTML='<label>Имя канала</label><input id="ai_nm"><label>Email</label><input id="ai_em" type="email"><label>Пароль</label><input id="ai_pw" type="password"><label>Повторите пароль</label><input id="ai_pw2" type="password"><button class="btn prim" style="width:100%" onclick="doRegister()">Создать аккаунт</button>'}
+function authErr(m){$('autherr').textContent=m||''}
+function doRegister(){var nm=$('ai_nm').value.trim(),em=$('ai_em').value.trim(),pw=$('ai_pw').value,pw2=$('ai_pw2')?$('ai_pw2').value:'';if(!nm||!em||pw.length<4){authErr('Заполните поля, пароль от 4 символов');return}if(pw!==pw2){authErr('Пароли не совпадают');return}api('register',{name:nm,email:em,pass:pw}).then(function(r){S.token=r.token;S.user=r.user;localStorage.setItem('lv_token',r.token);$('overlay').classList.remove('on');afterAuth('Добро пожаловать, '+r.user.name+'!')}).catch(function(e){authErr(e.message)})}
+function doLogin(){api('login',{email:$('ai_em').value,pass:$('ai_pw').value}).then(function(r){S.token=r.token;S.user=r.user;localStorage.setItem('lv_token',r.token);$('overlay').classList.remove('on');afterAuth('С возвращением!')}).catch(function(e){authErr(e.message)})}
+function doGoogle(){var st=getSet();if(!st.gauth||!st.server){toast('Сначала подключите сервер и Google auth URL в Настройках');return}window.open(st.gauth+'?bridge=1&srv='+encodeURIComponent(st.server),'lvGoogle','width=420,height=560');var h=function(ev){if(ev.data&&ev.data.lvGoogle){window.removeEventListener('message',h);if(ev.data.lvGoogle.err){toast('Google: '+ev.data.lvGoogle.err);return}S.token=ev.data.lvGoogle.token;S.user=ev.data.lvGoogle.user;localStorage.setItem('lv_token',S.token);$('overlay').classList.remove('on');afterAuth('Вход через Google выполнен!')}};window.addEventListener('message',h)}
+function doLogout(){api('logout',{token:S.token}).then(function(){S.token=null;S.user=null;localStorage.removeItem('lv_token');boot();toast('Вы вышли из аккаунта')})}
+function deleteAccount(){if(!confirm('Удалить аккаунт со всеми видео и данными? Отменить нельзя.'))return;api('user.delete',{token:S.token}).then(function(){S.token=null;S.user=null;localStorage.removeItem('lv_token');boot();toast('Аккаунт удалён')}).catch(function(e){toast(e.message)})}
+function afterAuth(m){boot();toast(m)}
+function fileToDataURL(inp,cb){var f=inp.files&&inp.files[0];if(!f){cb(null);return}var fr=new FileReader();fr.onload=function(){cb(fr.result)};fr.readAsDataURL(f)}
+function openChannelEdit(){var u=S.user;if(!u){openAuth();return}var m=$('mbox');m.innerHTML='<h3>&#9998; Мой канал</h3><label>Имя</label><input id="ce_n" value="'+esc(u.name)+'"><label>Ник (начинается с @)</label><input id="ce_h" value="'+esc(u.handle)+'"><label>Описание канала</label><textarea id="ce_b" rows="3">'+esc(u.bio||'')+'</textarea><label>Аватар</label><input id="ce_a" type="file" accept="image/*"><label>Обложка</label><input id="ce_ban" type="file" accept="image/*"><div class="nsep"></div><label>Новый пароль (необязательно)</label><input id="ce_p1" type="password"><label>Повторите новый пароль</label><input id="ce_p2" type="password"><button class="btn prim" style="width:100%" onclick="saveChannel()">Сохранить</button>';$('overlay').classList.add('on')}
+function saveChannel(){var u=S.user;var h=$('ce_h').value.trim();if(h&&h[0]!=='@')h='@'+h;var p1=$('ce_p1').value,p2=$('ce_p2').value,np='';if(p1||p2){if(p1!==p2){toast('Пароли не совпадают');return}if(p1.length<4){toast('Пароль от 4 символов');return}np=p1}fileToDataURL($('ce_a'),function(av){fileToDataURL($('ce_ban'),function(ban){api('user.update',{token:S.token,name:$('ce_n').value.trim(),bio:$('ce_b').value,handle:h,avatar:av||u.avatar,banner:ban!=null?ban:u.banner,pass:np}).then(function(r){S.user=r.user;$('overlay').classList.remove('on');boot();toast(np?'Канал и пароль обновлены':'Канал обновлён')}).catch(function(e){toast(e.message)})})})}
+
+/* ---------- Загрузка видео ---------- */
+function openUpload(){if(!isAuth()){openAuth();return}var m=$('mbox');m.innerHTML='<h3>&#11014;&#65039; Загрузка видео</h3><div class="upl" onclick="$(\'up_f\').click()">&#127909; Выберите видео с телефона или компьютера<input id="up_f" type="file" accept="video/*" style="display:none" onchange="upPick()"></div><div id="up_prev"></div><label>Название</label><input id="up_t"><label>Описание</label><textarea id="up_d" rows="2"></textarea><label>Категория</label><select id="up_c"><option>Музыка</option><option>Игры</option><option>Фильмы</option><option>Спорт</option><option>Технологии</option><option>Обучение</option><option>Юмор</option><option>Shorts</option><option>Другое</option></select><label><input type="checkbox" id="up_s" style="width:auto"> Это вертикальный Short</label><div class="prog"><i id="up_bar"></i></div><div class="small" id="up_st"></div><button class="btn prim" style="width:100%" id="up_btn" onclick="doUpload()">Опубликовать</button>';$('overlay').classList.add('on')}
+var UP={f:null,dur:0,thumb:''};
+function upPick(){var f=$('up_f').files[0];if(!f)return;UP.f=f;UP.dur=0;UP.thumb='';$('up_prev').innerHTML='<video id="up_pv" src="'+URL.createObjectURL(f)+'" style="width:100%;border-radius:10px;margin:10px 0" muted></video>';var pv=$('up_pv');pv.onloadedmetadata=function(){UP.dur=pv.duration;if(pv.duration>1)pv.currentTime=1};pv.onseeked=function(){try{var c=document.createElement('canvas');c.width=320;c.height=Math.round(320*pv.videoHeight/pv.videoWidth)||180;c.getContext('2d').drawImage(pv,0,0,c.width,c.height);UP.thumb=c.toDataURL('image/jpeg',0.7)}catch(e){}}}
+function doUpload(){if(!UP.f){toast('Выберите видео');return}var t=$('up_t').value.trim()||UP.f.name.replace(/\.[^.]+$/,'');var meta={title:t,desc:$('up_d').value,cat:$('up_c').value,short:$('up_s').checked,mime:UP.f.type||'video/mp4',size:UP.f.size};$('up_btn').disabled=true;upFlow(meta,UP.f,UP.dur,UP.thumb).then(function(){$('overlay').classList.remove('on');toast('Видео опубликовано!');UP={f:null,dur:0,thumb:''};render()}).catch(function(e){$('up_btn').disabled=false;toast('Ошибка: '+e.message)})}
+function upFlow(meta,file,dur,thumb){var CH=300000;return api('video.create',Object.assign({token:S.token},meta)).then(function(r){var id=r.id,off=0,seq=0;function nxt(){if(off>=file.size)return api('video.finish',{token:S.token,id:id,dur:dur,n:seq,thumb:thumb});var b=file.slice(off,off+CH);off+=CH;return blobToB64(b).then(function(d64){return api('video.chunk',{token:S.token,id:id,seq:seq,data:d64})}).then(function(){seq++;var pc=Math.round(off/file.size*100);$('up_bar').style.width=pc+'%';$('up_st').textContent='Загрузка '+pc+'%';return nxt()})}return nxt()})}
+
+/* ---------- Ленты ---------- */
+function videoCard(v){return '<div class="card'+(v.short?' s':'')+'" onclick="openVideo(\''+v.id+'\')"><img class="thumb" loading="lazy" src="'+(v.thumb||'')+'"><div class="ctitle">'+esc(v.title)+'</div><div class="cmeta">'+esc(v.handle)+' &#183; '+fmtN(v.views)+' просмотров &#183; '+fmtAgo(v.time)+'</div></div>'}
+function grid(list){if(!list||!list.length)return '<div class="small" style="padding:30px 0">Здесь пока пусто</div>';return '<div class="grid">'+list.map(videoCard).join('')+'</div>'}
+function nav(v){S.view=v;location.hash='#'+v;render()}
+function doSearch(e){e.preventDefault();S.view='search';S.q=$('q').value.trim();render();return false}
+function loadFeed(p,cb){api('feed',p||{}).then(function(r){S.feed=r.videos;cb&&cb()}).catch(function(e){S.feed=[];toast(e.message);cb&&cb()})}
+function paintErr(err){return err?'<div class="small" style="padding:14px 0">'+esc(err)+'</div>':''}
+function render(){document.querySelectorAll('.nlink').forEach(function(n){n.classList.toggle('act',n.dataset.v===S.view)});
+ var v=$('view');
+ if(['home','trending','search','shorts'].indexOf(S.view)>=0){v.innerHTML='<div class="small" style="padding:30px">Загрузка…</div>';var p={};if(S.view==='search')p.q=S.q;if(S.view==='trending')p.tab='trending';if(S.view==='shorts')p.cat='Shorts';loadFeed(p,paint);return}
+ if(S.view==='subs'){v.innerHTML='<div class="small" style="padding:30px">Загрузка…</div>';api('feed.subs',{token:S.token||undefined}).then(function(r){S.feed=r.videos;paint()}).catch(function(e){toast(e.message);paint()});return}
+ if(S.view==='history'||S.view==='liked'||S.view==='later'){v.innerHTML='<div class="small" style="padding:30px">Загрузка…</div>';api('feed',{}).then(function(r){var ids;if(S.view==='history')ids=(S.user?(S.user.history||[]):[]).map(function(h){return h.id});else if(S.view==='later')ids=S.user?(S.user.later||[]):[];S.feedAll=r.videos;if(S.view==='liked'){S.feed=r.videos.filter(function(x){return x.liked});paint()}else{S.feed=ids.map(function(i){return r.videos.find(function(x){return x.id===i})}).filter(Boolean);paint()}}).catch(function(e){toast(e.message);paint()});return}
+ paint()}
+function paint(err){var v=$('view');if(!v)return;
+ if(S.view==='home')v.innerHTML='<h2>&#127968; Главная</h2>'+paintErr(err)+grid(S.feed);
+ else if(S.view==='trending')v.innerHTML='<h2>&#128293; В тренде</h2>'+paintErr(err)+grid(S.feed);
+ else if(S.view==='search')v.innerHTML='<h2>Поиск: '+esc(S.q||'')+'</h2>'+grid(S.feed);
+ else if(S.view==='shorts')v.innerHTML='<h2>&#9889; Shorts</h2>'+grid((S.feed||[]).filter(function(x){return x.short||x.cat==='Shorts'}));
+ else if(S.view==='subs')v.innerHTML='<h2>&#128250; Подписки</h2>'+grid(S.feed);
+ else if(S.view==='history')v.innerHTML='<h2>&#128337; История</h2><button class="btn" style="margin-bottom:12px" onclick="clearHistory()">Очистить историю</button>'+grid(S.feed);
+ else if(S.view==='liked')v.innerHTML='<h2>&#128077; Понравившиеся</h2>'+grid(S.feed);
+ else if(S.view==='later')v.innerHTML='<h2>&#9203; Смотреть позже</h2>'+grid(S.feed);
+ else if(S.view==='playlists')paintPlaylists();
+ else if(S.view==='plview')openPl(S.plId);
+ else if(S.view==='notify')paintNotify();
+ else if(S.view==='settings')paintSettings();
+ else if(S.view==='about')v.innerHTML=aboutHTML();
+ else if(S.view==='channel')paintChannel();
+ else if(S.view==='watch')paintWatch();
+ else v.innerHTML='<h2>Раздел</h2><div class="small">Скоро здесь появится больше</div>'}
+function clearHistory(){api('history.clear',{token:S.token}).then(function(){return boot()}).then(function(){render()});toast('История очищена')}
+function aboutHTML(){return '<h2>&#8505;&#65039; О платформе</h2><div class="desc">LoveVideo — видеоплатформа, собранная целиком в одном HTML-файле с серверной частью на Google Apps Script. Здесь есть аккаунты, каналы, загрузка видео, лайки, комментарии, подписки, уведомления, плейлисты, Shorts, история, тренды и творческая студия.<br><br>Видео хранятся на вашем Google Диске (папка LoveVideoData) и открываются с любого устройства, а в локальном режиме — прямо в браузере.</div><div class="row"><button class="btn prim" onclick="openUpload()">&#11014;&#65039; Загрузить видео</button><button class="btn" onclick="nav(\'settings\')">&#9881;&#65039; Настройки</button></div>'}
+
+/* ---------- Плейлисты ---------- */
+function paintPlaylists(){var u=S.user;if(!u){$('view').innerHTML='<h2>&#128193; Плейлисты</h2><div class="small">Войдите, чтобы создавать плейлисты. <button class="btn" onclick="openAuth()">Войти</button></div>';return}
+ var h='<h2>&#128193; Плейлисты</h2><div class="row" style="margin-bottom:14px"><input id="pl_n" placeholder="Название нового плейлиста" style="max-width:300px"><button class="btn prim" onclick="createPl()">Создать</button></div>';
+ h+='<div class="grid">'+(u.playlists||[]).map(function(p){return '<div class="card" onclick="openPl(\''+p.id+'\')"><div class="thumb" style="display:flex;align-items:center;justify-content:center;font-size:40px;background:var(--bg3)">&#128193;</div><div class="ctitle">'+esc(p.name)+'</div><div class="cmeta">'+p.vids.length+' видео <button class="btn" style="padding:3px 10px;margin-left:8px" onclick="event.stopPropagation();delPl(\''+p.id+'\')">Удалить</button></div></div>'}).join('')+'</div>';
+ if(!(u.playlists||[]).length)h+='<div class="small">Пока нет плейлистов</div>';$('view').innerHTML=h}
+function createPl(){var n=$('pl_n').value.trim();if(!n){toast('Введите название');return}api('playlist.create',{token:S.token,name:n}).then(function(){return boot()}).then(function(){render()})}
+function delPl(id){if(!confirm('Удалить плейлист?'))return;api('playlist.del',{token:S.token,id:id}).then(function(){return boot()}).then(function(){render()})}
+function openPl(id){S.view='plview';S.plId=id;location.hash='#pl_'+id;var p=(S.user.playlists||[]).find(function(x){return x.id===id});if(!p){paint();return}api('feed',{}).then(function(r){var vids=p.vids.map(function(i){return r.videos.find(function(x){return x.id===i})}).filter(Boolean);$('view').innerHTML='<h2>&#128193; '+esc(p.name)+'</h2>'+(vids.length?grid(vids):'<div class="small">Плейлист пуст. Добавляйте видео кнопкой «+ Плейлист» на странице видео.</div>')})}
+function paintNotify(){var h='<h2>&#128276; Уведомления</h2>';var ns=S.user?(S.user.notifs||[]):[];if(!ns.length)h+='<div class="small">Уведомлений нет</div>';else h+=ns.map(function(n){return '<div class="notif'+(n.read?'':' unread')+'"><b>'+esc(n.msg)+'</b><div class="small">'+fmtAgo(n.time)+'</div></div>'}).join('');$('view').innerHTML=h;if(S.user)api('notify.read',{token:S.token}).then(function(){$('belln').textContent=''})}
+function paintSettings(){var st=getSet();$('view').innerHTML='<h2>&#9881;&#65039; Настройки</h2><div class="desc">Режим: <b>'+(st.server?'сервер подключён':'локальный (видео только в этом браузере)')+'</b>. Сервер делает данные доступными с любого устройства.</div><label>URL сервера (встроен навсегда, изменить нельзя)</label><input id="st_srv" value="'+esc(SERVER_URL)+'" readonly style="opacity:.7"><label>Google auth URL (второй деплой)</label><input id="st_ga" value="'+esc(st.gauth||'')+'" placeholder="https://script.google.com/macros/s/.../exec"><button class="btn prim" onclick="saveSettings()">Сохранить и проверить</button><div class="small" id="st_msg" style="margin-top:10px"></div><div class="nsep"></div><h2 style="margin-top:8px">Тема</h2><button class="btn" onclick="toggleTheme()">Переключить тему</button>'}
+function saveSettings(){var ga=$('st_ga').value.trim();saveSet({gauth:ga});$('st_msg').textContent='Проверка связи…';api('ping',{}).then(function(r){$('st_msg').textContent=(r.mode==='server'?'Сервер отвечает!':'Локальный режим активен');S.token=null;S.user=null;localStorage.removeItem('lv_token');boot()}).catch(function(e){$('st_msg').textContent='Не отвечает: '+e.message})}
+function toggleTheme(){document.body.classList.toggle('light');localStorage.setItem('lv_theme',document.body.classList.contains('light')?'light':'dark');$('themebtn').innerHTML=document.body.classList.contains('light')?'&#9728;&#65039;':'&#127769;'}
+
+/* ---------- Просмотр видео ---------- */
+function openVideo(id){S.view='watch';S.vid=id;S._reply=null;location.hash='#v='+id;paint('<div class="small" style="padding:30px">Загрузка…</div>')}
+function paintWatch(){api('video.meta',{token:S.token||undefined,id:S.vid}).then(function(r){S.meta=r;var v=r.video;
+ if(S.token&&S._histId!==v.id){S._histId=v.id;api('history.add',{token:S.token,id:v.id}).then(function(){return boot()}).catch(function(){});}
+ var lk=r.liked,dk=r.disliked,sb=r.subbed;
+ var h='<div id="watch"><div><video id="player" controls autoplay playsinline style="width:100%;border-radius:12px;background:#000;max-height:70vh"></video>'+
+ '<div class="wtitle">'+esc(v.title)+'</div><div class="wmeta">'+fmtN(v.views)+' просмотров &#183; '+fmtAgo(v.time)+' &#183; '+esc(v.cat)+(v.short?' &#183; <span class="pill">Shorts</span>':'')+'</div>'+
+ '<div class="acts"><button class="btn" id="bl" onclick="doLike(1)">&#128077; '+fmtN(v.likes)+'</button><button class="btn" id="bd" onclick="doLike(0)">&#128078; '+fmtN(v.dislikes)+'</button>'+
+ '<button class="btn" onclick="doLater()">'+(r.later?'&#10003; Позже':'&#9203; Позже')+'</button>'+
+ '<button class="btn" onclick="shareVideo()">&#128279; Поделиться</button><button class="btn" onclick="dlVideo()">&#11015;&#65039; Скачать</button>'+
+ (v.mine?'<button class="btn" onclick="editVideo()">Изменить</button><button class="btn" onclick="delVideo()">Удалить</button>':'')+
+ '<button class="btn" onclick="showAddPl()">+ Плейлист</button></div>'+
+ '<div class="chrow"><img class="chav" src="'+(r.author.avatar||'')+'"><div style="flex:1"><div style="font-weight:600;cursor:pointer" onclick="openChannel(\''+esc(v.handle)+'\')">'+esc(r.author.name)+'</div><div class="small">'+fmtN(r.author.subs)+' подписчиков</div></div>'+
+ (v.mine?'':'<button class="btn'+(sb?' prim':'')+'" id="bsub" onclick="doSub(\''+esc(v.handle)+'\')">'+(sb?'Вы подписаны':'Подписаться')+'</button>')+'</div>'+
+ '<div class="desc">'+esc(v.desc||'Описание отсутствует')+'</div>'+
+ '<h2 style="font-size:16px">'+fmtN((r.comments||[]).length)+' комментариев</h2><div class="cbox"><div class="row"><input id="cm_t" placeholder="Написать комментарий…" style="margin:8px 0"><button class="btn prim" onclick="sendCm()">Отправить</button></div><div id="cmts"></div></div></div>'+
+ '<div><h3 style="margin-bottom:10px">Дальше</h3><div id="nextl"></div></div></div>';
+ $('view').innerHTML=h;renderCmts();nextList(v);loadSource(v,$('player'))}).catch(function(e){$('view').innerHTML='<h2>Видео недоступно</h2><div class="small">'+esc(e.message)+'</div>'})}
+function loadSource(v,pl){var st=getSet();
+ if(!st.server){api('video.file',{id:v.id}).then(function(r){if(r.url)pl.src=r.url;else pl.src=URL.createObjectURL(new Blob([b64ToUint(r.data)],{type:v.mime||'video/mp4'}))}).catch(function(e){toast('Видео не найдено: '+e.message)});return}
+ pl.poster=v.thumb||'';toast('Загрузка видео…');
+ api('video.meta',{id:v.id}).then(function(m){var n=m.parts||1,arr=[],i=0;function nxt(){if(i>=n){pl.src=URL.createObjectURL(new Blob(arr,{type:v.mime||'video/mp4'}));pl.play().catch(function(){});return}return api('video.file',{id:v.id,part:i}).then(function(r2){arr.push(b64ToUint(r2.data));i++;toast('Загрузка видео: '+Math.round(i/n*100)+'%');return nxt()})}return nxt()})}
+function nextList(v){api('feed',{}).then(function(r){var l=r.videos.filter(function(x){return x.id!==v.id}).slice(0,12);$('nextl').innerHTML=l.map(function(x){return '<div class="card row" style="margin-bottom:10px" onclick="openVideo(\''+x.id+'\')"><img class="thumb" style="width:140px;flex:none" src="'+(x.thumb||'')+'"><div><div class="ctitle" style="margin:0">'+esc(x.title)+'</div><div class="cmeta">'+esc(x.handle)+'</div></div></div>'}).join('')||'<div class="small">Больше видео нет</div>'})}
+function doLike(vv){if(!isAuth()){openAuth();return}api('like',{token:S.token,id:S.vid,v:vv}).then(function(){paintWatch()})}
+function doSub(h){if(!isAuth()){openAuth();return}api('sub.toggle',{token:S.token,handle:h}).then(function(){return boot()}).then(function(){paint()})}
+function doLater(){if(!isAuth()){openAuth();return}api('later.toggle',{token:S.token,id:S.vid}).then(function(r){toast(r.on?'Добавлено в «Смотреть позже»':'Убрано из «Смотреть позже»');return boot()}).then(function(){paintWatch()})}
+function shareVideo(){var url=location.href.split('#')[0]+'#v='+S.vid;if(navigator.share){navigator.share({url:url}).catch(function(){})}else{navigator.clipboard.writeText(url).then(function(){toast('Ссылка скопирована!')}).catch(function(){prompt('Скопируйте ссылку:',url)})}}
+function dlVideo(){if(!S.meta)return;var v=S.meta.video;toast('Готовим файл…');var st=getSet();
+ function got(url){S._dl=url;var a=document.createElement('a');a.href=url;a.download=(v.title||'video').replace(/[\\/:*?"<>|]/g,'')+'.mp4';a.click();toast('Скачивание началось')}
+ if(!st.server){api('video.file',{id:v.id}).then(function(r){got(r.url||URL.createObjectURL(new Blob([b64ToUint(r.data)],{type:v.mime||'video/mp4'})))}).catch(function(e){toast(e.message)});return}
+ api('video.meta',{id:v.id}).then(function(m){var n=m.parts||1,arr=[],i=0;function nxt(){if(i>=n){got(URL.createObjectURL(new Blob(arr,{type:v.mime||'video/mp4'})));return}return api('video.file',{id:v.id,part:i}).then(function(r2){arr.push(b64ToUint(r2.data));i++;return nxt()})}return nxt()})}
+function showAddPl(){if(!isAuth()){openAuth();return}var u=S.user;var m=$('mbox');m.innerHTML='<h3>+ Добавить в плейлист</h3><button class="btn prim" style="width:100%" onclick="newPlHere()">Создать новый плейлист</button><div class="nsep"></div>'+((u.playlists||[]).map(function(p){return '<div class="row" style="padding:8px 0"><span style="flex:1">'+esc(p.name)+'</span><button class="btn" onclick="addToPl(\''+p.id+'\')">Добавить</button></div>'}).join('')||'<div class="small">Плейлистов нет</div>');$('overlay').classList.add('on')}
+function newPlHere(){var n=prompt('Название плейлиста:');if(!n)return;api('playlist.create',{token:S.token,name:n}).then(function(){showAddPl()})}
+function addToPl(pid){api('playlist.add',{token:S.token,id:pid,vid:S.vid}).then(function(){toast('Добавлено в плейлист');$('overlay').classList.remove('on')})}
+function editVideo(){var v=S.meta.video;var m=$('mbox');m.innerHTML='<h3>&#9998; Изменить видео</h3><label>Название</label><input id="ev_t" value="'+esc(v.title)+'"><label>Описание</label><textarea id="ev_d" rows="2">'+esc(v.desc)+'</textarea><label>Категория</label><select id="ev_c">'+['Музыка','Игры','Фильмы','Спорт','Технологии','Обучение','Юмор','Shorts','Другое'].map(function(c){return '<option'+(v.cat===c?' selected':'')+'>'+c+'</option>'}).join('')+'</select><label><input type="checkbox" id="ev_s" style="width:auto"'+(v.short?' checked':'')+'> Shorts</label><button class="btn prim" style="width:100%" onclick="saveVideoEdit()">Сохранить</button>';$('overlay').classList.add('on')}
+function saveVideoEdit(){api('video.update',{token:S.token,id:S.vid,title:$('ev_t').value,desc:$('ev_d').value,cat:$('ev_c').value,short:$('ev_s').checked}).then(function(){$('overlay').classList.remove('on');toast('Сохранено');paintWatch()})}
+function delVideo(){if(!confirm('Удалить это видео?'))return;api('video.delete',{token:S.token,id:S.vid}).then(function(){toast('Видео удалено');S._dl=null;nav('home')})}
+
+/* ---------- Комментарии ---------- */
+function renderCmts(){var cs=S.meta.comments||[];var by={};cs.forEach(function(c){(by[c.parent||'_']=by[c.parent||'_']||[]).push(c)});
+ function one(c){var mine=S.user&&(S.user.id===c.uid||S.meta.video.mine);return '<div class="cmt"><div class="row"><img class="cav" src="'+(c.avatar||'')+'"><div style="flex:1"><span class="cname">'+esc(c.name)+'</span><span class="ctime">'+fmtAgo(c.time)+'</span><div>'+esc(c.text)+'</div><div class="small"><span style="cursor:pointer" onclick="likeCm(\''+c.id+'\')">&#128077; '+fmtN((c.likes||[]).length)+'</span> &nbsp; <span style="cursor:pointer" onclick="replyTo(\''+c.id+'\',\''+esc(c.handle)+'\')">Ответить</span>'+(mine?' &nbsp; <span style="cursor:pointer" onclick="delCm(\''+c.id+'\')">Удалить</span>':'')+'</div></div></div>'+(by[c.id]||[]).map(one).join('')+'</div>'}
+ $('cmts').innerHTML=(by['_']||[]).map(one).join('')||'<div class="small" style="padding:8px 0">Комментариев пока нет. Будьте первым!</div>'}
+function sendCm(){if(!isAuth()){openAuth();return}var t=$('cm_t').value.trim();if(!t)return;var parent=S._reply||null;api('comment.add',{token:S.token,id:S.vid,text:t,parent:parent}).then(function(){S._reply=null;$('cm_t').value='';$('cm_t').placeholder='Написать комментарий…';return api('video.meta',{token:S.token,id:S.vid})}).then(function(r){S.meta=r;renderCmts()}).catch(function(e){toast(e.message)})}
+function replyTo(cid,h){S._reply=cid;$('cm_t').value=h+' ';$('cm_t').placeholder='Ответ '+h+'…';$('cm_t').focus()}
+function delCm(cid){if(!confirm('Удалить комментарий?'))return;api('comment.del',{token:S.token,cid:cid}).then(function(){return api('video.meta',{token:S.token,id:S.vid})}).then(function(r){S.meta=r;renderCmts()})}
+function likeCm(cid){if(!isAuth()){openAuth();return}api('comment.like',{token:S.token,cid:cid}).then(function(){return api('video.meta',{token:S.token,id:S.vid})}).then(function(r){S.meta=r;renderCmts()})}
+
+/* ---------- Каналы ---------- */
+function openChannel(h){S.view='channel';S.ch=h;location.hash='#c='+h;api('channel',{token:S.token||undefined,handle:h}).then(function(r){S.chData=r;paint()}).catch(function(e){$('view').innerHTML='<h2>Канал не найден</h2><div class="small">'+esc(e.message)+'</div>'})}
+function paintChannel(){var r=S.chData;if(!r)return;var c=r.channel;var mine=S.user&&S.user.handle===c.handle;
+ $('view').innerHTML=(c.banner?'<img class="banner" src="'+c.banner+'">':'<div class="banner"></div>')+
+ '<div class="row" style="margin:14px 0"><img class="chav" style="width:64px;height:64px" src="'+(c.avatar||'')+'"><div style="flex:1"><div style="font-size:20px;font-weight:700">'+esc(c.name)+'</div><div class="small">'+esc(c.handle)+' &#183; '+fmtN(c.subs)+' подписчиков</div><div class="small" style="margin-top:4px">'+esc(c.bio||'')+'</div></div>'+
+ (mine?'<button class="btn" onclick="openChannelEdit()">&#9998; Изменить канал</button><button class="btn" onclick="window.open(\'lovevideo_studio.html\')">&#128202; Студия</button>':'<button class="btn'+(r.subbed?' prim':'')+'" onclick="doSub(\''+esc(c.handle)+'\')">'+(r.subbed?'Вы подписаны':'Подписаться')+'</button>')+'</div>'+
+ '<h2 style="margin-top:8px">Видео</h2>'+(r.videos.length?grid(r.videos):'<div class="small">На канале пока нет видео</div>')}
+
+/* ---------- Старт ---------- */
+function boot(){paintUser();
+ var p=S.token||localStorage.getItem('lv_token');
+ if(p){S.token=p;api('me',{token:p}).then(function(r){S.user=r.user;paintUser();refreshBell()}).catch(function(){localStorage.removeItem('lv_token');S.token=null;S.user=null;paintUser()})}
+ return Promise.resolve()}
+function paintUser(){var b=$('userbox');if(S.user){b.innerHTML='<div class="row" style="cursor:pointer"><img class="chav" style="width:34px;height:34px" src="'+(S.user.avatar||'')+'" onclick="openChannel(\''+esc(S.user.handle)+'\')"><span style="font-size:14px" onclick="userMenu(event)">'+esc(S.user.name)+' &#9662;</span></div>';$('bellbtn').style.display='';refreshBell()}else{b.innerHTML='<button class="btn prim" onclick="openAuth()">&#128100; Войти</button>';$('bellbtn').style.display='none'}}
+function userMenu(ev){ev.stopPropagation();var m=$('mbox');m.innerHTML='<h3>'+esc(S.user.name)+'</h3><button class="btn" style="width:100%;margin-bottom:8px" onclick="$(\'overlay\').classList.remove(\'on\');openChannel(\''+esc(S.user.handle)+'\')">&#128100; Мой канал</button><button class="btn" style="width:100%;margin-bottom:8px" onclick="$(\'overlay\').classList.remove(\'on\');openChannelEdit()">&#9998; Изменить канал</button><button class="btn" style="width:100%;margin-bottom:8px" onclick="$(\'overlay\').classList.remove(\'on\');window.open(\'lovevideo_studio.html\')">&#128202; Творческая студия</button><button class="btn" style="width:100%;margin-bottom:8px" onclick="doLogout()">Выйти</button><button class="btn" style="width:100%;color:var(--ac)" onclick="deleteAccount()">Удалить аккаунт</button>';$('overlay').classList.add('on')}
+function refreshBell(){if(!S.user)return;api('notify.list',{token:S.token}).then(function(r){var n=(r.notifs||[]).filter(function(x){return !x.read}).length;var b=$('belln');if(b)b.textContent=n?' '+n:''}).catch(function(){})}
+$('burger').onclick=function(){document.body.classList.toggle('collapsed')};
+$('overlay').onclick=function(e){if(e.target===$('overlay')){$('overlay').classList.remove('on')}};
+document.addEventListener('keydown',function(e){if(S.view!=='watch')return;var pl=$('player');if(!pl)return;if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+ if(e.code==='Space'){e.preventDefault();if(pl.paused)pl.play();else pl.pause()}
+ if(e.code==='ArrowRight')pl.currentTime+=5;
+ if(e.code==='ArrowLeft')pl.currentTime-=5;
+ if(e.code==='KeyF'){if(document.fullscreenElement)document.exitFullscreen();else if(pl.requestFullscreen)pl.requestFullscreen()}});
+window.addEventListener('hashchange',function(){var h=location.hash.slice(1);if(h.indexOf('v=')===0)openVideo(h.slice(2));else if(h.indexOf('c=')===0)openChannel(h.slice(2))});
+if(localStorage.getItem('lv_theme')==='light'){document.body.classList.add('light')}
+(function init(){var h=location.hash.slice(1);
+ if(h.indexOf('v=')===0){S.vid=h.slice(2);S.view='watch'}
+ else if(h.indexOf('c=')===0){S.ch=h.slice(2);S.view='channel'}
+ else if(h.indexOf('pl_')===0){S.view='playlists'}
+ else S.view=['home','trending','subs','shorts','history','liked','later','playlists','notify','settings','about'].indexOf(h)>=0?h:'home';
+ if(h==='register'){S.view='home';setTimeout(function(){openAuth();authTab('up')},50)}
+ boot();render()})();
+</script>
+</body></html>

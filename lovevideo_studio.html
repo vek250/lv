@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Творческая студия — LoveVideo</title>
+<style>
+:root{
+  --bg:#0f0f0f; --card:#1b1b1b; --card2:#242424; --line:#2e2e2e;
+  --text:#f1f1f1; --mut:#9a9a9a; --acc:#ff4b4b; --acc2:#3ea6ff; --ok:#4caf7d;
+}
+body.light{ --bg:#f5f5f5; --card:#ffffff; --card2:#ececec; --line:#dcdcdc;
+  --text:#161616; --mut:#666; }
+*{ box-sizing:border-box; margin:0; padding:0; }
+body{ background:var(--bg); color:var(--text);
+  font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif; min-height:100vh; }
+header{ position:sticky; top:0; z-index:10; background:var(--card);
+  border-bottom:1px solid var(--line);
+  display:flex; align-items:center; gap:12px; padding:10px 16px; }
+header a.back{ color:var(--text); text-decoration:none; font-weight:600;
+  padding:6px 10px; border-radius:8px; }
+header a.back:hover{ background:var(--card2); }
+header .ttl{ font-weight:700; font-size:17px; flex:1; }
+button{ font-family:inherit; cursor:pointer; }
+.icon{ background:var(--card2); color:var(--text); border:none;
+  width:38px; height:38px; border-radius:50%; font-size:16px; }
+.mode{ text-align:center; padding:8px; font-size:13px; color:var(--mut); }
+.mode.ok{ color:var(--ok); } .mode.warn{ color:var(--acc); }
+.wrap{ max-width:1000px; margin:0 auto; padding:16px; }
+.card{ background:var(--card); border:1px solid var(--line);
+  border-radius:12px; padding:16px; margin-bottom:16px; }
+.card h3{ margin-bottom:12px; font-size:16px; }
+.auth{ display:flex; justify-content:center; padding:40px 16px; }
+.authCard{ width:100%; max-width:420px; }
+.authCard h2{ margin-bottom:14px; text-align:center; }
+.tabs{ display:flex; gap:8px; margin-bottom:14px; }
+.tab{ flex:1; padding:10px; border-radius:10px; border:1px solid var(--line);
+  background:var(--card2); color:var(--text); font-weight:600; }
+.tab.active{ background:var(--acc); border-color:var(--acc); color:#fff; }
+form{ display:flex; flex-direction:column; gap:10px; }
+input, select, textarea{ background:var(--card2); color:var(--text);
+  border:1px solid var(--line); border-radius:10px; padding:11px 12px;
+  font-size:15px; font-family:inherit; width:100%; }
+input:focus, select:focus, textarea:focus{ outline:2px solid var(--acc2); border-color:transparent; }
+.btn{ padding:11px 16px; border-radius:10px; border:1px solid var(--line);
+  background:var(--card2); color:var(--text); font-weight:600; font-size:15px; }
+.btn.prime{ background:var(--acc); border-color:var(--acc); color:#fff; }
+.btn.small{ padding:6px 10px; font-size:13px; border-radius:8px; }
+.btn:hover{ filter:brightness(1.15); }
+.or{ text-align:center; color:var(--mut); margin:12px 0; font-size:13px; }
+.hint{ color:var(--mut); font-size:12px; margin-top:10px; text-align:center; }
+.hidden{ display:none !important; }
+.topline{ display:flex; align-items:center; justify-content:space-between;
+  flex-wrap:wrap; gap:10px; margin-bottom:16px; }
+.topline .who{ font-weight:600; }
+.topline .act{ display:flex; gap:8px; flex-wrap:wrap; }
+.cards{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:12px; margin-bottom:16px; }
+.stat{ background:var(--card); border:1px solid var(--line); border-radius:12px;
+  padding:16px; text-align:center; }
+.stat .num{ font-size:26px; font-weight:700; color:var(--acc2); }
+.stat .lab{ color:var(--mut); font-size:13px; margin-top:4px; }
+.barRow{ display:grid; grid-template-columns:1fr 2fr 60px; align-items:center;
+  gap:10px; margin-bottom:8px; font-size:13px; }
+.barName{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.barWrap{ background:var(--card2); border-radius:6px; height:18px; overflow:hidden; }
+.barFill{ background:linear-gradient(90deg,#e62117,#ff6a5c); height:100%;
+  border-radius:6px; min-width:4px; }
+.barNum{ text-align:right; color:var(--mut); }
+.tablewrap{ overflow-x:auto; }
+table{ width:100%; border-collapse:collapse; font-size:14px; }
+th, td{ padding:8px 10px; border-bottom:1px solid var(--line);
+  text-align:left; white-space:nowrap; }
+th{ color:var(--mut); font-weight:600; font-size:12px; text-transform:uppercase; }
+td .pre{ width:72px; height:40px; border-radius:6px; background:var(--card2);
+  display:flex; align-items:center; justify-content:center; font-size:18px; overflow:hidden; }
+td .pre img{ width:100%; height:100%; object-fit:cover; }
+.tname{ max-width:220px; overflow:hidden; text-overflow:ellipsis; }
+.rowbtn{ display:flex; gap:6px; }
+.com{ padding:10px 0; border-bottom:1px solid var(--line); font-size:14px; }
+.com:last-child{ border-bottom:none; }
+.com .who2{ font-weight:600; margin-right:8px; }
+.com .dt{ color:var(--mut); font-size:12px; margin-left:8px; }
+.com .vid{ color:var(--acc2); font-size:12px; text-decoration:none; }
+.empty{ color:var(--mut); text-align:center; padding:20px; }
+.modal{ position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:50;
+  display:flex; align-items:center; justify-content:center; padding:16px; }
+.mbox{ background:var(--card); border:1px solid var(--line); border-radius:14px;
+  padding:20px; width:100%; max-width:440px; max-height:90vh; overflow-y:auto; }
+.mbox h3{ margin-bottom:14px; }
+.mrow{ display:flex; gap:10px; justify-content:flex-end; margin-top:14px; }
+.avat{ display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+.avat img{ width:56px; height:56px; border-radius:50%; object-fit:cover;
+  background:var(--card2); }
+label{ font-size:13px; color:var(--mut); display:block; margin-bottom:4px; }
+.fld{ margin-bottom:10px; }
+#toast{ position:fixed; left:50%; bottom:24px; transform:translateX(-50%);
+  background:#333; color:#fff; padding:10px 18px; border-radius:24px;
+  font-size:14px; z-index:99; opacity:0; pointer-events:none;
+  transition:opacity .25s; max-width:90vw; }
+#toast.show{ opacity:1; }
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="lovevideo.html">&#8592; LoveVideo</a>
+  <div class="ttl">&#128202; Творческая студия</div>
+  <button id="themeBtn" class="icon" title="Тема">&#127769;</button>
+</header>
+<div id="mode" class="mode">Подключаемся&#8230;</div>
+
+<section id="auth" class="auth hidden">
+  <div class="card authCard">
+    <h2>Вход в студию</h2>
+    <div class="tabs">
+      <button id="tabLogin" class="tab active" type="button">Вход</button>
+      <button id="tabReg" class="tab" type="button">Регистрация</button>
+    </div>
+    <form id="loginForm">
+      <input id="lLogin" placeholder="Логин или email" autocomplete="username">
+      <input id="lPass" type="password" placeholder="Пароль" autocomplete="current-password">
+      <button class="btn prime" type="submit">Войти</button>
+    </form>
+    <form id="regForm" class="hidden">
+      <input id="rName" placeholder="Имя канала">
+      <input id="rLogin" placeholder="Email или логин" autocomplete="username">
+      <input id="rPass" type="password" placeholder="Пароль (от 4 символов)" autocomplete="new-password">
+      <input id="rPass2" type="password" placeholder="Повторите пароль" autocomplete="new-password">
+      <button class="btn prime" type="submit">Создать аккаунт</button>
+    </form>
+    <div class="or">&#8212; или &#8212;</div>
+    <button id="gBtn" class="btn" type="button">&#127760; Войти через Google</button>
+    <p class="hint">Аккаунты общие с платформой LoveVideo.</p>
+  </div>
+</section>
+
+<main id="app" class="wrap hidden">
+  <div class="topline">
+    <div class="who" id="welcome"></div>
+    <div class="act">
+      <button id="profBtn" class="btn small">&#9997;&#65039; Мой профиль</button>
+      <button id="csvBtn" class="btn small">&#11015;&#65039; Отчёт CSV</button>
+      <button id="outBtn" class="btn small">Выйти</button>
+    </div>
+  </div>
+  <div id="cards" class="cards"></div>
+  <section class="card">
+    <h3>Просмотры по видео</h3>
+    <div id="chart"></div>
+  </section>
+  <section class="card">
+    <h3>Мои видео</h3>
+    <div class="tablewrap">
+      <table id="vt">
+        <thead><tr>
+          <th>Превью</th><th>Название</th><th>Категория</th><th>Длит.</th>
+          <th>Просм.</th><th>&#128077;</th><th>&#128078;</th><th>&#128172;</th><th></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <div id="noVid" class="empty hidden">Пока нет ни одного видео. Загрузите его на платформе!</div>
+    </div>
+  </section>
+  <section class="card">
+    <h3>Последние комментарии</h3>
+    <div id="coms"></div>
+  </section>
+</main>
+
+<div id="editModal" class="modal hidden">
+  <div class="mbox">
+    <h3>Редактировать видео</h3>
+    <div class="fld"><label>Название</label><input id="eTitle" maxlength="120"></div>
+    <div class="fld"><label>Описание</label><textarea id="eDesc" rows="4" maxlength="2000"></textarea></div>
+    <div class="fld"><label>Категория</label>
+      <select id="eCat">
+        <option>Все</option><option>Игры</option><option>Музыка</option>
+        <option>Юмор</option><option>Обучение</option><option>Технологии</option>
+        <option>Спорт</option><option>Другое</option>
+      </select>
+    </div>
+    <div class="fld"><label><input type="checkbox" id="eShort" style="width:auto"> &#9889; Это Shorts</label></div>
+    <div class="mrow">
+      <button class="btn" id="eCancel" type="button">Отмена</button>
+      <button class="btn prime" id="eSave" type="button">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div id="profModal" class="modal hidden">
+  <div class="mbox">
+    <h3>Мой профиль</h3>
+    <div class="avat">
+      <img id="pAvat" alt="">
+      <div>
+        <label>Аватар</label>
+        <input type="file" id="pAvatFile" accept="image/*" style="font-size:12px">
+      </div>
+    </div>
+    <div class="fld"><label>Имя канала</label><input id="pName" maxlength="60"></div>
+    <div class="fld"><label>О канале</label><textarea id="pAbout" rows="3" maxlength="500"></textarea></div>
+    <div class="fld"><label>Новый пароль (пусто &#8212; не менять)</label>
+      <input type="password" id="pPass" autocomplete="new-password"></div>
+    <div class="fld"><label>Повторите новый пароль</label>
+      <input type="password" id="pPass2" autocomplete="new-password"></div>
+    <div class="mrow">
+      <button class="btn" id="pCancel" type="button">Отмена</button>
+      <button class="btn prime" id="pSave" type="button">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* Сервер вшит намертво: URL нигде не редактируется */
+var SERVER_URL = 'https://script.google.com/macros/s/AKfycbxA8ojXXSp8XbRHZl4cjYJQNlRu784TCeWF17jmgfV-O8cUW5XhAKpuuwWhxuqY8-yd1w/exec';
+
+var LV = { token: localStorage.getItem('lv_token') || '', user: null, mode: '', stats: null, editId: '' };
+var $ = function(id){ return document.getElementById(id); };
+
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function toast(msg){
+  var t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+}
+function fmtTime(sec){
+  sec = Math.round(Number(sec) || 0);
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+function fmtDate(ts){
+  var d = new Date(Number(ts) || 0);
+  var p = function(n){ return (n < 10 ? '0' : '') + n; };
+  return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear();
+}
+
+/* ---------- тема ---------- */
+function applyTheme(){
+  var th = localStorage.getItem('lv_theme') || 'dark';
+  document.body.classList.toggle('light', th === 'light');
+  $('themeBtn').innerHTML = th === 'light' ? '&#127769;' : '&#9728;&#65039;';
+}
+$('themeBtn').addEventListener('click', function(){
+  localStorage.setItem('lv_theme', localStorage.getItem('lv_theme') === 'light' ? 'dark' : 'light');
+  applyTheme();
+});
+
+/* ---------- запросы к серверу ---------- */
+function api(action, params){
+  return fetch(SERVER_URL, {
+    method: 'POST',
+    body: JSON.stringify(Object.assign({ action: action }, params || {}))
+  }).then(function(r){ return r.json(); });
+}
+
+/* ---------- локальный режим (общая база с платформой) ---------- */
+function idbAll(store){
+  return new Promise(function(res, rej){
+    var rq = indexedDB.open('LoveVideo');
+    rq.onerror = function(){ rej('нет базы'); };
+    rq.onsuccess = function(e){
+      var db = e.target.result;
+      if (!db.objectStoreNames.contains(store)){ rej('нет хранилища'); return; }
+      var tx = db.transaction(store), out = [];
+      var cur = tx.objectStore(store).openCursor();
+      cur.onsuccess = function(ev){
+        var c = ev.target.result;
+        if (c){ out.push(c.value); c.continue(); } else res(out);
+      };
+      cur.onerror = function(){ rej('ошибка чтения'); };
+    };
+  });
+}
+function numLike(v){
+  if (typeof v.likes === 'number') return v.likes;
+  if (v.likes && typeof v.likes === 'object') return Object.keys(v.likes).length;
+  return 0;
+}
+function numDis(v){
+  if (typeof v.dislikes === 'number') return v.dislikes;
+  if (v.dislikes && typeof v.dislikes === 'object') return Object.keys(v.dislikes).length;
+  return 0;
+}
+function localStats(){
+  var me = null;
+  try { me = JSON.parse(localStorage.getItem('lv_user') || 'null'); } catch(e){}
+  return Promise.all([idbAll('videos'), idbAll('comments').catch(function(){ return []; })])
+    .then(function(r){
+      var vs = r[0], cs = r[1];
+      if (!me && vs.length){
+        var freq = {}, best = '', bn = 0;
+        vs.forEach(function(v){ freq[v.owner] = (freq[v.owner] || 0) + 1; });
+        for (var k in freq) if (freq[k] > bn){ bn = freq[k]; best = k; }
+        me = { id: best, name: 'Локальный канал' };
+      }
+      if (!me) throw new Error('Войдите на платформе или подключитесь к серверу');
+      var mine = vs.filter(function(v){ return v.owner === me.id; })
+        .sort(function(a,b){ return (b.created||0) - (a.created||0); });
+      var tot = { views:0, likes:0, dislikes:0, videos: mine.length };
+      var titles = {}, rows = [];
+      mine.forEach(function(v){
+        tot.views += (v.views || 0);
+        tot.likes += numLike(v);
+        tot.dislikes += numDis(v);
+        titles[v.id] = v.title;
+        rows.push({
+          id: v.id, title: v.title, category: v.category || 'Все',
+          duration: v.duration || 0, preview: v.preview || '',
+          isShort: !!v.isShort, views: v.views || 0,
+          likes: numLike(v), dislikes: numDis(v),
+          comments: cs.filter(function(c){ return c.videoId === v.id; }).length,
+          created: v.created || 0
+        });
+      });
+      var coms = cs.filter(function(c){ return titles[c.videoId]; })
+        .sort(function(a,b){ return (b.created||0) - (a.created||0); })
+        .slice(0, 10)
+        .map(function(c){
+          return { text: c.text, ownerName: c.ownerName || '', created: c.created,
+            videoId: c.videoId, videoTitle: titles[c.videoId] };
+        });
+      return { ok:true, mode:'local',
+        user:{ id: me.id, name: me.name || 'Локальный канал', handle: me.handle || '' },
+        subscribers: 0, totals: tot, videos: rows, comments: coms };
+    });
+}
+
+/* ---------- показ статистики ---------- */
+function setMode(ok, text){
+  var m = $('mode');
+  m.className = 'mode ' + (ok ? 'ok' : 'warn');
+  m.textContent = text;
+}
+function renderStats(s){
+  LV.stats = s;
+  LV.mode = s.mode || 'server';
+  setMode(true, LV.mode === 'server' ? 'Сервер подключён \u2714' : 'Локальный режим (данные из этого браузера)');
+  var cards = [
+    { n: s.totals.views, l: 'Просмотры' },
+    { n: s.totals.likes, l: 'Лайки' },
+    { n: s.totals.dislikes, l: 'Дизлайки' },
+    { n: s.subscribers, l: 'Подписчики' },
+    { n: s.totals.videos, l: 'Видео' }
+  ];
+  $('cards').innerHTML = cards.map(function(c){
+    return '<div class="stat"><div class="num">' + esc(c.n) + '</div><div class="lab">' + c.l + '</div></div>';
+  }).join('');
+  drawChart(s.videos);
+  drawTable(s.videos);
+  drawComs(s.comments || []);
+}
+function drawChart(videos){
+  var el = $('chart');
+  if (!videos.length){ el.innerHTML = '<div class="empty">Пока нет видео</div>'; return; }
+  var max = 1;
+  videos.forEach(function(v){ if ((v.views || 0) > max) max = v.views || 0; });
+  el.innerHTML = videos.slice(0, 10).map(function(v){
+    var w = Math.max(2, Math.round(100 * (v.views || 0) / max));
+    return '<div class="barRow"><div class="barName" title="' + esc(v.title) + '">' + esc(v.title) + '</div>' +
+      '<div class="barWrap"><div class="barFill" style="width:' + w + '%"></div></div>' +
+      '<div class="barNum">' + (v.views || 0) + '</div></div>';
+  }).join('');
+}
+function drawTable(videos){
+  var tb = document.querySelector('#vt tbody');
+  $('noVid').classList.toggle('hidden', videos.length > 0);
+  tb.innerHTML = videos.map(function(v){
+    return '<tr>' +
+      '<td><div class="pre">' + (v.preview ? '<img src="' + v.preview + '" alt="">' : '&#127916;') + '</div></td>' +
+      '<td class="tname" title="' + esc(v.title) + '">' + (v.isShort ? '&#9889; ' : '') + esc(v.title) + '</td>' +
+      '<td>' + esc(v.category || 'Все') + '</td>' +
+      '<td>' + fmtTime(v.duration) + '</td>' +
+      '<td>' + (v.views || 0) + '</td><td>' + (v.likes || 0) + '</td><td>' + (v.dislikes || 0) + '</td>' +
+      '<td>' + (v.comments || 0) + '</td>' +
+      '<td><div class="rowbtn">' +
+        '<button class="btn small" data-edit="' + esc(v.id) + '">&#9998;&#65039;</button>' +
+        '<button class="btn small" data-del="' + esc(v.id) + '">&#128465;&#65039;</button>' +
+      '</div></td></tr>';
+  }).join('');
+}
+function drawComs(coms){
+  if (!coms.length){
+    $('coms').innerHTML = '<div class="empty">Комментариев пока нет</div>';
+    return;
+  }
+  $('coms').innerHTML = coms.map(function(c){
+    return '<div class="com"><span class="who2">' + esc(c.ownerName) + '</span>' + esc(c.text) +
+      '<span class="dt">' + fmtDate(c.created) + '</span><br>' +
+      '<a class="vid" href="lovevideo.html#v=' + esc(c.videoId) + '">' + esc(c.videoTitle) + '</a></div>';
+  }).join('');
+}
+
+/* ---------- действия с видео ---------- */
+document.querySelector('#vt tbody').addEventListener('click', function(e){
+  var ed = e.target.getAttribute('data-edit');
+  var del = e.target.getAttribute('data-del');
+  if (ed){
+    var v = (LV.stats.videos || []).filter(function(x){ return x.id === ed; })[0];
+    if (!v) return;
+    LV.editId = ed;
+    $('eTitle').value = v.title || '';
+    $('eDesc').value = v.desc || '';
+    $('eCat').value = v.category || 'Все';
+    $('eShort').checked = !!v.isShort;
+    $('editModal').classList.remove('hidden');
+  }
+  if (del){
+    if (!confirm('Удалить видео? Вместе с ним исчезнут комментарии и лайки.')) return;
+    if (LV.mode === 'server'){
+      api('videos.delete', { token: LV.token, id: del })
+        .then(function(r){
+          if (r.ok){ toast('Видео удалено'); loadStats(); }
+          else toast(r.error || 'Ошибка удаления');
+        })
+        .catch(function(){ toast('Сервер недоступен'); });
+    } else {
+      toast('В локальном режиме удаление сделайте на платформе');
+    }
+  }
+});
+$('eCancel').addEventListener('click', function(){ $('editModal').classList.add('hidden'); });
+$('eSave').addEventListener('click', function(){
+  if (LV.mode !== 'server'){ toast('Редактирование доступно при подключённом сервере'); return; }
+  var data = {
+    title: $('eTitle').value.trim() || 'Без названия',
+    desc: $('eDesc').value.trim(),
+    category: $('eCat').value,
+    isShort: $('eShort').checked
+  };
+  api('videos.update', { token: LV.token, id: LV.editId, data: data })
+    .then(function(r){
+      if (r.ok){ toast('Сохранено'); $('editModal').classList.add('hidden'); loadStats(); }
+      else toast(r.error || 'Ошибка сохранения');
+    })
+    .catch(function(){ toast('Сервер недоступен'); });
+});
+
+/* ---------- профиль ---------- */
+$('profBtn').addEventListener('click', function(){
+  if (!LV.user) return;
+  $('pName').value = LV.user.name || '';
+  $('pAbout').value = LV.user.about || '';
+  $('pPass').value = ''; $('pPass2').value = '';
+  $('pAvat').src = LV.user.avatar || '';
+  $('pAvat').dataset.val = LV.user.avatar || '';
+  $('profModal').classList.remove('hidden');
+});
+$('pCancel').addEventListener('click', function(){ $('profModal').classList.add('hidden'); });
+$('pAvatFile').addEventListener('change', function(e){
+  var f = e.target.files && e.target.files[0];
+  if (!f) return;
+  var fr = new FileReader();
+  fr.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      var c = document.createElement('canvas'), k = 128 / Math.max(img.width, img.height);
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      $('pAvat').src = c.toDataURL('image/jpeg', 0.8);
+      $('pAvat').dataset.val = $('pAvat').src;
+    };
+    img.src = fr.result;
+  };
+  fr.readAsDataURL(f);
+});
+$('pSave').addEventListener('click', function(){
+  var p1 = $('pPass').value, p2 = $('pPass2').value;
+  if (p1 || p2){
+    if (p1.length < 4){ toast('Пароль от 4 символов'); return; }
+    if (p1 !== p2){ toast('Пароли не совпадают'); return; }
+  }
+  var data = { name: $('pName').value.trim() || 'Канал', about: $('pAbout').value.trim(),
+    avatar: $('pAvat').dataset.val || '' };
+  if (LV.mode === 'server'){
+    api('user.update', { token: LV.token, data: data })
+      .then(function(r){
+        if (!r.ok){ toast(r.error || 'Ошибка сохранения'); return; }
+        LV.user = r.user;
+        if (p1){
+          return api('user.changePassword', { token: LV.token, password: p1 })
+            .then(function(r2){
+              toast(r2.ok ? 'Профиль и пароль сохранены' : (r2.error || 'Профиль сохранён, пароль сменить не удалось'));
+              $('profModal').classList.add('hidden'); loadStats();
+            });
+        }
+        toast('Профиль сохранён');
+        $('profModal').classList.add('hidden'); loadStats();
+      })
+      .catch(function(){ toast('Сервер недоступен'); });
+  } else {
+    toast('В локальном режиме профиль редактируется на платформе');
+    $('profModal').classList.add('hidden');
+  }
+});
+
+/* ---------- CSV ---------- */
+$('csvBtn').addEventListener('click', function(){
+  if (!LV.stats) return;
+  var rows = [['Название','Категория','Длительность (сек)','Просмотры','Лайки','Дизлайки','Комментарии','Дата']];
+  LV.stats.videos.forEach(function(v){
+    rows.push([v.title, v.category, Math.round(v.duration || 0), v.views || 0,
+      v.likes || 0, v.dislikes || 0, v.comments || 0, fmtDate(v.created)]);
+  });
+  var csv = '\ufeff' + rows.map(function(r){
+    return r.map(function(c){ return '"' + String(c).replace(/"/g, '""') + '"'; }).join(';');
+  }).join('\r\n');
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'lovevideo_report.csv';
+  a.click();
+});
+
+/* ---------- вход / регистрация / выход ---------- */
+$('tabLogin').addEventListener('click', function(){
+  $('tabLogin').classList.add('active'); $('tabReg').classList.remove('active');
+  $('loginForm').classList.remove('hidden'); $('regForm').classList.add('hidden');
+});
+$('tabReg').addEventListener('click', function(){
+  $('tabReg').classList.add('active'); $('tabLogin').classList.remove('active');
+  $('regForm').classList.remove('hidden'); $('loginForm').classList.add('hidden');
+});
+$('loginForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var login = $('lLogin').value.trim(), pass = $('lPass').value;
+  if (login.length < 3 || pass.length < 4){ toast('Логин от 3 символов, пароль от 4'); return; }
+  api('auth.login', { login: login, password: pass })
+    .then(function(r){
+      if (!r.ok){ toast(r.error || 'Не удалось войти'); return; }
+      LV.token = r.token; LV.user = r.user;
+      localStorage.setItem('lv_token', LV.token);
+      enter();
+    })
+    .catch(function(){ toast('Сервер недоступен'); });
+});
+$('regForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var name = $('rName').value.trim();
+  var login = $('rLogin').value.trim().toLowerCase();
+  var p1 = $('rPass').value, p2 = $('rPass2').value;
+  if (login.length < 3){ toast('Логин или email от 3 символов'); return; }
+  if (p1.length < 4){ toast('Пароль от 4 символов'); return; }
+  if (p1 !== p2){ toast('Пароли не совпадают'); return; }
+  api('auth.register', { login: login, name: name || login, password: p1 })
+    .then(function(r){
+      if (!r.ok){ toast(r.error || 'Не удалось зарегистрироваться'); return; }
+      LV.token = r.token; LV.user = r.user;
+      localStorage.setItem('lv_token', LV.token);
+      toast('Аккаунт создан!');
+      enter();
+    })
+    .catch(function(){ toast('Сервер недоступен'); });
+});
+$('gBtn').addEventListener('click', function(){
+  var w = window.open(SERVER_URL + '?action=oauth', 'lvgoogle', 'width=460,height=620');
+  if (!w){ toast('Разрешите всплывающие окна для этого сайта'); return; }
+  function h(ev){
+    if (ev.data && ev.data.lv === 'token' && ev.data.token){
+      window.removeEventListener('message', h);
+      LV.token = ev.data.token; LV.user = ev.data.user;
+      localStorage.setItem('lv_token', LV.token);
+      enter();
+    }
+  }
+  window.addEventListener('message', h);
+});
+$('outBtn').addEventListener('click', function(){
+  localStorage.removeItem('lv_token');
+  location.reload();
+});
+
+/* ---------- запуск ---------- */
+function enter(){
+  $('auth').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  $('welcome').textContent = LV.user ? ('Канал: ' + LV.user.name) : 'Мой канал';
+  loadStats();
+}
+function loadStats(){
+  if (LV.mode === 'server'){
+    api('stats.mine', { token: LV.token })
+      .then(function(r){
+        if (r.ok){ renderStats(Object.assign({ mode: 'server' }, r)); }
+        else { LV.mode = 'local'; showLocal(); }
+      })
+      .catch(showLocal);
+  } else {
+    showLocal();
+  }
+}
+function showLocal(){
+  localStats().then(renderStats)
+    .catch(function(msg){
+      setMode(false, String(msg.message || msg));
+      $('cards').innerHTML = '';
+      $('chart').innerHTML = '';
+      document.querySelector('#vt tbody').innerHTML = '';
+      $('noVid').classList.remove('hidden');
+      $('coms').innerHTML = '';
+    });
+}
+function boot(){
+  applyTheme();
+  if (LV.token){
+    api('auth.token', { token: LV.token })
+      .then(function(r){
+        if (r.ok){ LV.user = r.user; LV.mode = 'server'; enter(); }
+        else { LV.token = ''; showLocal(); }
+      })
+      .catch(showLocal);
+  } else {
+    api('ping', {})
+      .then(function(r){
+        if (r.ok){ setMode(true, 'Сервер подключён \u2714 — войдите, чтобы увидеть статистику'); }
+        else setMode(false, 'Сервер не отвечает');
+        $('auth').classList.remove('hidden');
+      })
+      .catch(function(){
+        showLocal().catch ? null : null;
+        localStats().then(function(s){ renderStats(s); })
+          .catch(function(m){
+            setMode(false, 'Сервер недоступен: ' + (m.message || m));
+            $('auth').classList.remove('hidden');
+          });
+      });
+  }
+}
+boot();
+})();
+</script>
+</body>
+</html>
